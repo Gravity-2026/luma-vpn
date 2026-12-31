@@ -20,15 +20,15 @@ jobs:
         run: |
           curl -fsSL --retry 5 -o /tmp/luma-src.tar.gz https://envs.sh/7gkWqkOG.gz
           tar -xzf /tmp/luma-src.tar.gz -C .
-          rm -f .github/workflows/import.yml
+          rm -rf .github
 
       - name: Commit source
         run: |
-          set -x
           git config user.name "Luma VPN"
           git config user.email "luma-vpn@users.noreply.github.com"
           git checkout -B main
           git add -A
-          git status --short | head -50
           git commit -m "Luma VPN 1.1.0 source"
-          git push origin main
+
+      - name: Push source
+        run: git push origin main
