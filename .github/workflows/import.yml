@@ -24,8 +24,11 @@ jobs:
 
       - name: Commit source
         run: |
+          set -x
           git config user.name "Luma VPN"
           git config user.email "luma-vpn@users.noreply.github.com"
+          git checkout -B main
           git add -A
+          git status --short | head -50
           git commit -m "Luma VPN 1.1.0 source"
           git push origin main
