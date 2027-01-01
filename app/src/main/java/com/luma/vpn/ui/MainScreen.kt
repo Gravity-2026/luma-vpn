@@ -305,7 +305,7 @@ private fun HomeHeader(
         IconButton(onClick = onOpenProfiles) {
             BadgedBox(
                 badge = {
-                    if (profileCount > 0) {
+                    if (profileCount > 1) {
                         Badge(containerColor = palette.primary, contentColor = palette.onPrimary) {
                             Text(profileCount.coerceAtMost(99).toString())
                         }
