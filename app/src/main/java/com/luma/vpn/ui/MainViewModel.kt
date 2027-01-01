@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.luma.vpn.LumaApp
+import com.luma.vpn.data.AppRoutingMode
 import com.luma.vpn.data.AppState
 import com.luma.vpn.data.ImportOutcome
 import com.luma.vpn.data.RefreshSummary
@@ -44,6 +45,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setTheme(theme: ThemeMode) {
         viewModelScope.launch { repository.setTheme(theme) }
+    }
+
+    fun setAppRouting(mode: AppRoutingMode, packages: List<String>) {
+        viewModelScope.launch {
+            repository.setAppRouting(mode, packages)
+            if (VpnController.state.value is VpnState.Connected) {
+                VpnController.reload(app)
+            }
+        }
     }
 
     fun importText(text: String, onResult: ((ImportOutcome) -> Unit)? = null) {
