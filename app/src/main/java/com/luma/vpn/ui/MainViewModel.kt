@@ -75,7 +75,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val outcome = try {
                 repository.refreshSubscription(id, force = true)
             } catch (e: Exception) {
-                com.luma.vpn.data.RefreshOutcome(false, e.message ?: "Ошибка обновления", subscriptionId = id)
+                com.luma.vpn.data.RefreshOutcome(false, com.luma.vpn.data.SubscriptionFetcher.describeError(e), subscriptionId = id)
             } finally {
                 _refreshing.value = _refreshing.value - id
             }
@@ -121,6 +121,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun selectProfile(id: String, onDone: () -> Unit) {
+        // Tapping the already selected profile must not reconnect the VPN.
+        if (repository.state.value.selectedProfileId == id) {
+            onDone()
+            return
+        }
         viewModelScope.launch {
             repository.selectProfile(id)
             if (VpnController.state.value is VpnState.Connected) {
