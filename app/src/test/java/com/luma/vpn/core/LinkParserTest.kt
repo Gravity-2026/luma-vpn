@@ -319,6 +319,7 @@ class LinkParserTest {
     fun buildsAndWritesConfigsForCliValidation() {
         val links = mapOf(
             "vless-reality-xhttp" to "vless://$uuid@example.com:443?type=xhttp&security=reality&pbk=$realityKey&fp=chrome&sni=example.com&sid=0123abcd&flow=xtls-rprx-vision&mode=auto&path=%2Fxhttp#XHTTP%20Reality",
+            "vless-xhttp-3xui" to "vless://9450fe4b-96d1-4249-81fd-e9dc6ebd0f0f@ray.freeborn.top:443?encryption=none&extra=%7B%22mode%22%3A%22auto%22%2C%22xPaddingBytes%22%3A%22100-1000%22%7D&fp=firefox&host=&mode=auto&path=%2F&pbk=zQfdD8YHnJKUlsywwd2D_9ejhBV-YmDvXj4-bDRV-2w&security=reality&sid=b0&sni=yandex.ru&spx=%2F6a59f268d73e656&support-x25519mlkem768=true&type=xhttp&x_padding_bytes=100-1000#%F0%9F%87%A8%F0%9F%87%BF%20%D0%9B%D0%B0%D0%B9%D0%BC%D0%B0-Test",
             "vless-tls-ws" to "vless://$uuid@example.com:443?type=ws&security=tls&sni=example.com&path=%2Fws&host=cdn.example.com#VLESS%20WS",
             "vless-tls-grpc" to "vless://$uuid@example.com:443?type=grpc&security=tls&sni=example.com&serviceName=grpcsvc#VLESS%20gRPC",
             "vmess-ws-tls" to "vmess://" + b64("""{"v":"2","ps":"VMess WS","add":"vm.example.com","port":"443","id":"$uuid","aid":"0","scy":"auto","net":"ws","type":"none","host":"cdn.example.com","path":"/vm","tls":"tls","sni":"vm.example.com","alpn":"http/1.1"}"""),
