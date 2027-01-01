@@ -40,6 +40,7 @@ import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import com.luma.vpn.data.AppState
 import com.luma.vpn.ui.AddSheet
+import com.luma.vpn.ui.AppRoutingScreen
 import com.luma.vpn.ui.LumaTheme
 import com.luma.vpn.ui.MainScreen
 import com.luma.vpn.ui.MainViewModel
@@ -73,6 +74,7 @@ private fun LumaRoot(viewModel: MainViewModel, state: AppState) {
     val snackbarHostState = remember { SnackbarHostState() }
 
     var showProfiles by rememberSaveable { mutableStateOf(false) }
+    var showRouting by rememberSaveable { mutableStateOf(false) }
     var showAddSheet by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -144,14 +146,23 @@ private fun LumaRoot(viewModel: MainViewModel, state: AppState) {
         }
     }
 
-    BackHandler(enabled = showProfiles) { showProfiles = false }
+    BackHandler(enabled = showProfiles || showRouting) {
+        if (showRouting) showRouting = false else showProfiles = false
+    }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(palette.background),
     ) {
-        if (showProfiles) {
+        if (showRouting) {
+            AppRoutingScreen(
+                state = state,
+                onBack = { showRouting = false },
+                onModeChange = { viewModel.setAppRouting(it, state.appRoutingPackages) },
+                onPackagesChange = { viewModel.setAppRouting(state.appRoutingMode, it) },
+            )
+        } else if (showProfiles) {
             ProfilesScreen(
                 state = state,
                 refreshingSubs = refreshing,
@@ -174,6 +185,7 @@ private fun LumaRoot(viewModel: MainViewModel, state: AppState) {
                 onConnectClick = onConnectClick,
                 onThemeChange = { viewModel.setTheme(it) },
                 onOpenProfiles = { showProfiles = true },
+                onOpenRouting = { showRouting = true },
                 onRefreshSelected = { viewModel.refreshSelected() },
                 onQrClick = launchScan,
                 onClipboardClick = {
