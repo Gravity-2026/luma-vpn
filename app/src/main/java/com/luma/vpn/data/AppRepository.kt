@@ -55,6 +55,17 @@ class AppRepository(context: Context, private val fetcher: SubscriptionFetcher =
         }
     }
 
+    suspend fun setAppRouting(mode: AppRoutingMode, packages: List<String>) {
+        mutex.withLock {
+            val next = _state.value.copy(
+                appRoutingMode = mode,
+                appRoutingPackages = packages.distinct(),
+            )
+            _state.value = next
+            persist(next)
+        }
+    }
+
     // ------------------------------------------------------------------
     // Import: link, raw config, QR/clipboard text, subscription URL
     // ------------------------------------------------------------------
@@ -416,7 +427,10 @@ class AppRepository(context: Context, private val fetcher: SubscriptionFetcher =
 
     suspend fun selectedProfile(): VpnProfile? = _state.value.profile(_state.value.selectedProfileId)
 
-    fun configFor(profile: VpnProfile): String = SingBoxConfig.build(profile)
+    fun configFor(profile: VpnProfile): String {
+        val current = _state.value
+        return SingBoxConfig.build(profile, current.appRoutingMode, current.appRoutingPackages)
+    }
 
     fun selectedSubscriptionId(): String? = _state.value.profile(_state.value.selectedProfileId)?.subscriptionId
 
