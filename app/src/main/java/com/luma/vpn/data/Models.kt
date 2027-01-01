@@ -60,12 +60,18 @@ data class Subscription(
 @Serializable
 enum class ThemeMode { WHITE, BLACK, CUTE }
 
+/** How apps use the VPN. OFF: all apps. EXCLUDE: selected apps go direct. INCLUDE: only selected apps use VPN. */
+@Serializable
+enum class AppRoutingMode { OFF, EXCLUDE, INCLUDE }
+
 @Serializable
 data class AppState(
     val profiles: List<VpnProfile> = emptyList(),
     val subscriptions: List<Subscription> = emptyList(),
     val selectedProfileId: String? = null,
     val theme: ThemeMode = ThemeMode.WHITE,
+    val appRoutingMode: AppRoutingMode = AppRoutingMode.OFF,
+    val appRoutingPackages: List<String> = emptyList(),
 ) {
     fun profile(id: String?): VpnProfile? = profiles.firstOrNull { it.id == id }
     fun subscription(id: String?): Subscription? = subscriptions.firstOrNull { it.id == id }
