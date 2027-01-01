@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ButtonDefaults
@@ -85,6 +86,7 @@ fun MainScreen(
     onConnectClick: () -> Unit,
     onThemeChange: (ThemeMode) -> Unit,
     onOpenProfiles: () -> Unit,
+    onOpenRouting: () -> Unit,
     onRefreshSelected: () -> Unit,
     onQrClick: () -> Unit,
     onClipboardClick: () -> Unit,
@@ -111,6 +113,7 @@ fun MainScreen(
                 theme = state.theme,
                 onThemeChange = onThemeChange,
                 onOpenProfiles = onOpenProfiles,
+                onOpenRouting = onOpenRouting,
             )
 
             BoxWithConstraints(
@@ -210,6 +213,7 @@ private fun HomeHeader(
     theme: ThemeMode,
     onThemeChange: (ThemeMode) -> Unit,
     onOpenProfiles: () -> Unit,
+    onOpenRouting: () -> Unit,
 ) {
     val palette = LumaTheme.colors
     var themeMenuOpen by remember { mutableStateOf(false) }
@@ -300,6 +304,14 @@ private fun HomeHeader(
                     )
                 }
             }
+        }
+
+        IconButton(onClick = onOpenRouting) {
+            Icon(
+                imageVector = Icons.Rounded.Tune,
+                contentDescription = "Маршрутизация приложений",
+                tint = palette.textPrimary,
+            )
         }
 
         IconButton(onClick = onOpenProfiles) {
