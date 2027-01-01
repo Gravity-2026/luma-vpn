@@ -52,7 +52,7 @@ class SubscriptionFetcher(
             is SocketTimeoutException -> "Сервер не ответил вовремя"
             is SSLException -> "Ошибка защищённого соединения (TLS)"
             is IOException -> error.message?.ifBlank { "Ошибка сети" } ?: "Ошибка сети"
-            else -> error.message?.ifBlank { "Неизвестная ошибка" } ?: "Неизвестная ошибка"
+            else -> error.message?.ifBlank { null } ?: "Ошибка приложения (${error.javaClass.simpleName})"
         }
     }
 }
