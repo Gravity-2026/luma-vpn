@@ -364,11 +364,22 @@ class LumaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
             override fun onLost(network: Network) {
                 if (defaultNetwork == network) {
                     defaultNetwork = null
+                    LocalResolver.defaultNetwork = null
                     runCatching { interfaceListener?.updateDefaultInterface("", -1, false, false) }
                 }
             }
         }
         monitorCallback = callback
+
+        runCatching {
+            cm.activeNetwork?.let { active ->
+                val caps = cm.getNetworkCapabilities(active)
+                if (caps != null && !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
+                    defaultNetwork = active
+                    LocalResolver.defaultNetwork = active
+                }
+            }
+        }
 
         // registerDefaultNetworkCallback returns the VPN interface on Android 9+.
         // Ask for the best matching non-VPN network instead (same approach as sing-box for Android).
@@ -394,6 +405,7 @@ class LumaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
             Log.e(TAG, "default network monitor failed", e)
             closeMonitor()
         }
+        defaultNetwork?.let { active -> runCatching { notifyDefaultInterface(cm, active) } }
     }
 
     private fun notifyDefaultInterface(cm: ConnectivityManager, network: Network) {
@@ -419,6 +431,7 @@ class LumaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
             runCatching { Thread.sleep(100) }
         }
         val resolvedName = name ?: return
+        LocalResolver.defaultNetwork = network
         val freshCaps = cm.getNetworkCapabilities(network) ?: caps
         val expensive = !freshCaps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
         val constrained = !freshCaps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_RESTRICTED)
@@ -432,6 +445,7 @@ class LumaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         monitorCallback = null
         interfaceListener = null
         defaultNetwork = null
+        LocalResolver.defaultNetwork = null
         monitorThread?.let { runCatching { it.quitSafely() } }
         monitorThread = null
     }
@@ -463,7 +477,7 @@ class LumaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
     override fun includeAllNetworks(): Boolean = false
     override fun clearDNSCache() {}
     override fun readWIFIState(): WIFIState = WIFIState("", "")
-    override fun localDNSTransport(): LocalDNSTransport? = null
+    override fun localDNSTransport(): LocalDNSTransport? = LocalResolver
     override fun startNeighborMonitor(listener: NeighborUpdateListenerRef?) {}
     override fun closeNeighborMonitor(listener: NeighborUpdateListenerRef?) {}
     override fun usePlatformShell(): Boolean = false
