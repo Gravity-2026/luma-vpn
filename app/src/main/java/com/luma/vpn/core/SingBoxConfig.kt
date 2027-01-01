@@ -1,5 +1,6 @@
 package com.luma.vpn.core
 
+import com.luma.vpn.data.AppRoutingMode
 import com.luma.vpn.data.VpnProfile
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -17,20 +18,28 @@ object SingBoxConfig {
     private const val LOCAL_DNS_TAG = "dns-local"
     private const val REMOTE_DNS_TAG = "dns-remote"
 
-    fun build(profile: VpnProfile): String {
+    fun build(
+        profile: VpnProfile,
+        routingMode: AppRoutingMode = AppRoutingMode.OFF,
+        routingPackages: List<String> = emptyList(),
+    ): String {
         val spec = LinkParser.buildProxy(profile.rawLink)
         return json.encodeToString(
             kotlinx.serialization.json.JsonElement.serializer(),
-            buildConfig(spec),
+            buildConfig(spec, routingMode, routingPackages),
         )
     }
 
     fun buildFromLink(link: String): String = json.encodeToString(
         kotlinx.serialization.json.JsonElement.serializer(),
-        buildConfig(LinkParser.buildProxy(link)),
+        buildConfig(LinkParser.buildProxy(link), AppRoutingMode.OFF, emptyList()),
     )
 
-    private fun buildConfig(spec: ProxySpec) = buildJsonObject {
+    private fun buildConfig(
+        spec: ProxySpec,
+        routingMode: AppRoutingMode,
+        routingPackages: List<String>,
+    ) = buildJsonObject {
         putJsonObject("log") {
             put("level", "warn")
             put("timestamp", true)
@@ -66,6 +75,15 @@ object SingBoxConfig {
                 put("mtu", 9000)
                 put("auto_route", true)
                 put("strict_route", true)
+                // Per-app routing. Empty lists mean no restriction.
+                val packages = routingPackages.distinct()
+                if (packages.isNotEmpty()) {
+                    if (routingMode == AppRoutingMode.INCLUDE) {
+                        put("include_package", buildJsonArray { packages.forEach { add(JsonPrimitive(it)) } })
+                    } else if (routingMode == AppRoutingMode.EXCLUDE) {
+                        put("exclude_package", buildJsonArray { packages.forEach { add(JsonPrimitive(it)) } })
+                    }
+                }
                 // Keep LAN and link-local networks reachable directly.
                 put("route_exclude_address", buildJsonArray {
                     add(JsonPrimitive("10.0.0.0/8"))
