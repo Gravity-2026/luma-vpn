@@ -139,7 +139,7 @@ class AppRepository(context: Context, private val fetcher: SubscriptionFetcher =
 
         val existing = _state.value.subscriptions.firstOrNull { it.url == url }
         val fetched: FetchedSubscription = try {
-            fetcher.fetch(url)
+            withContext(Dispatchers.IO) { fetcher.fetch(url) }
         } catch (e: Exception) {
             val message = SubscriptionFetcher.describeError(e)
             if (existing == null) {
@@ -198,7 +198,7 @@ class AppRepository(context: Context, private val fetcher: SubscriptionFetcher =
         }
 
         val fetched = try {
-            fetcher.fetch(sub.url)
+            withContext(Dispatchers.IO) { fetcher.fetch(sub.url) }
         } catch (e: Exception) {
             val message = SubscriptionFetcher.describeError(e)
             setSubscriptionError(id, message)
